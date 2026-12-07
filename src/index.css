@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Emerald Premium — #059669 */
+  --accent: #059669;
+  --accent-dark: #047857;
+  --accent-light: #d1fae5;
+  --accent-xlight: #ecfdf5;
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --border: #e5e7eb;
+  --t1: #111827;
+  --t2: #374151;
+  --t3: #6b7280;
+  --ok: #059669;
+  --ok-bg: #ecfdf5;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --r: 12px;
+  --r-sm: 6px;
+  --r-lg: 18px;
+  --nav-bg: #022c22;
+  --nav-border: #064e3b;
+  --nav-text: #6ee7b7;
+  --nav-active: #a7f3d0;
+  --nav-active-bg: rgba(167, 243, 208, 0.1);
+  --node-border: rgba(110, 231, 183, 0.35);
+  --node-level: #6ee7b7;
+  --map-bg: #021a12;
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+#root { min-height: 100vh; }
