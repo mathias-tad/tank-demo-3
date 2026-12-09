@@ -1,0 +1,175 @@
+.config-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 45, 87, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.config-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 85%, #bae6fd 100%);
+  border: 1px solid #93c5fd;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 24px 60px rgba(12, 45, 87, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.config-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #bae6fd;
+  border-radius: 999px;
+  padding: 6px 18px 6px 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0c2d57;
+}
+
+.config-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #93c5fd;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+}
+
+.config-panel-head {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 70%, #7dd3fc 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 8px 14px;
+}
+
+.config-panel-body {
+  padding: 10px 12px;
+}
+
+.config-setpoints {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.config-divider-v {
+  width: 1px;
+  height: 44px;
+  background: #cbd5e1;
+}
+
+.config-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0c2d57;
+  margin-bottom: 5px;
+}
+
+.config-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #0c2d57;
+}
+
+.config-input-row input,
+.config-delay-wrap input {
+  width: 120px;
+  padding: 5px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 7px;
+  background: #fff;
+  color: #0c2d57;
+  font-weight: 600;
+}
+
+.config-delay-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #0c2d57;
+}
+
+.config-delay-wrap input {
+  width: 68px;
+}
+
+.config-alarms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.config-alarm-row {
+  display: grid;
+  grid-template-columns: 115px 150px 165px 76px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(241, 245, 249, 0.7);
+  font-size: 0.76rem;
+  color: #0c2d57;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .config-alarm-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.config-check-label,
+.config-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.config-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.config-btn-save {
+  background: linear-gradient(180deg, #0ea5e9 0%, #026aa7 100%);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+}
+
+.config-btn-cancel {
+  background: #fff;
+  color: #0c2d57;
+  border: 1px solid #93c5fd;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}

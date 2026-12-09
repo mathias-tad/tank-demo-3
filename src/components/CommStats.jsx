@@ -1,9 +1,9 @@
 import ReactECharts from 'echarts-for-react'
 import { rssiData, latencyData, uptimeData, dateLabels30 } from '../mockData'
 
-const C_UPTIME  = '#22c55e'
-const C_RSSI    = '#059669'
-const C_LATENCY = '#0d9488'
+const C_UPTIME  = '#16a34a'
+const C_RSSI    = '#0284c7'
+const C_LATENCY = '#0ea5e9'
 
 function sparkOption(data, color, unit) {
   return {

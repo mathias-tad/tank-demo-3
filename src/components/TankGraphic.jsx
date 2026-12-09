@@ -43,13 +43,13 @@ export default function TankGraphic({ tank }) {
         <svg viewBox={`0 0 200 ${svgH}`} className="vessel-svg" aria-label="Tank fill level diagram">
           <defs>
             <linearGradient id="d3ShellGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%"   stopColor="#ecfdf5" />
-              <stop offset="100%" stopColor="#a7f3d0" />
+              <stop offset="0%"   stopColor="#f0f9ff" />
+              <stop offset="100%" stopColor="#bae6fd" />
             </linearGradient>
             <linearGradient id="d3WaterGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%"   stopColor="#6ee7b7" stopOpacity="0.9" />
-              <stop offset="50%"  stopColor="#059669" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#065f46" stopOpacity="1" />
+              <stop offset="0%"   stopColor="#7dd3fc" stopOpacity="0.92" />
+              <stop offset="50%"  stopColor="#0ea5e9" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#0369a1" stopOpacity="1" />
             </linearGradient>
             <clipPath id="d3BodyClip">
               <rect x={TANK_X + 4} y={bodyTop} width={INNER_W} height={bodyH} rx="3" />

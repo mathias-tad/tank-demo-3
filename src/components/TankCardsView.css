@@ -1,0 +1,164 @@
+.aqua-cards-page {
+  position: relative;
+  min-height: calc(100vh - 48px);
+  background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 65%, #bae6fd 100%);
+  padding: 44px 28px 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.aqua-cards-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1220px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 980px) {
+  .aqua-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+}
+
+.aqua-tank-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(2, 132, 199, 0.14);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aqua-tank-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(2, 132, 199, 0.24);
+}
+
+.aqua-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.aqua-card-head.navy {
+  background: linear-gradient(90deg, #0f3a6b 0%, #1e5fa8 100%);
+}
+
+.aqua-card-head.green {
+  background: linear-gradient(90deg, #146c43 0%, #198754 100%);
+}
+
+.aqua-card-head.blue {
+  background: linear-gradient(90deg, #0a4b8c 0%, #0284c7 100%);
+}
+
+.aqua-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aqua-status-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.aqua-status-pill.low {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 2px 6px rgba(185, 28, 28, 0.35);
+}
+
+.aqua-status-pill.normal {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35);
+}
+
+.aqua-card-body {
+  padding: 20px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.aqua-cyl-wrap {
+  width: 48%;
+  display: flex;
+  justify-content: center;
+}
+
+.aqua-cyl-svg {
+  width: 100%;
+  max-width: 135px;
+  height: auto;
+}
+
+.aqua-metric-box {
+  flex: 1;
+  background: #f0f7ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 18px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.aqua-drop-icon {
+  font-size: 1.35rem;
+}
+
+.aqua-metric-big {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0c2d57;
+  line-height: 1.1;
+}
+
+.aqua-metric-big span {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.aqua-metric-divider {
+  width: 70%;
+  height: 1px;
+  background: #cbd5e1;
+}
+
+.aqua-metric-height {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0c2d57;
+}
+
+.aqua-wave-footer {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -20px;
+  height: 110px;
+  background: radial-gradient(ellipse at 30% 100%, rgba(14, 165, 233, 0.35) 0%, transparent 65%),
+    linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.38) 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50% 50% 0 0 / 35px 35px 0 0;
+  pointer-events: none;
+}

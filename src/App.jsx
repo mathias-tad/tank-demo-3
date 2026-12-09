@@ -1,263 +1,277 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
-import ScadaMap from './components/ScadaMap'
-import StatCards from './components/StatCards'
-import TankGraphic from './components/TankGraphic'
-import MiniCharts from './components/MiniCharts'
-import CommStats from './components/CommStats'
-import CycleDiagnostics from './components/CycleDiagnostics'
-import AlarmHistory from './components/AlarmHistory'
-import EventsLog from './components/EventsLog'
-import UserManagement from './components/UserManagement'
-import './App.css'
-
-const NOW_STR = 'Nov 29, 2026 · 10:14 AM'
-
-const EEMACS_LATEST = 'ALM-204 unacknowledged · Fill deviation +43 min'
-const EEMACS_SYNC = 'Sync 10:14:02 · 60s interval'
-
-const DEFAULT_CONFIG = (tank) => ({
-  startFill: tank ? (tank.height * 0.65).toFixed(1) : '0',
-  stopFill: tank ? (tank.height * 0.85).toFixed(1) : '0',
-  highAlarm: tank ? (tank.height * 0.90).toFixed(1) : '0',
-  lowAlarm: tank ? (tank.height * 0.40).toFixed(1) : '0',
-  timeout: '120',
-  sensor: 'Radar (0-5V)',
-  offset: '0.00',
-})
+import { useState, useEffect } from 'react';
+import './App.css';
+import ScadaMap from './components/ScadaMap';
+import TankCardsView from './components/TankCardsView';
+import TankConfigModal from './components/TankConfigModal';
+import GraphSection from './components/GraphSection';
+import TankGraphic from './components/TankGraphic';
+import CommStats from './components/CommStats';
+import CycleDiagnostics from './components/CycleDiagnostics';
+import AlarmHistory from './components/AlarmHistory';
 
 export default function App() {
-  const [activeView, setActiveView] = useState('map')
-  const [selectedTank, setSelectedTank] = useState(null)
-  const [configOpen, setConfigOpen] = useState(false)
-  const [cameraOpen, setCameraOpen] = useState(false)
-  const [lastRefresh, setLastRefresh] = useState(NOW_STR)
-  const [configVals, setConfigVals] = useState({})
-  const [modalClosing, setModalClosing] = useState(false)
-  const [modalOrigin, setModalOrigin] = useState('50% 40%')
-  const lastClickRef = useRef(null)
+  const [activeTab, setActiveTab] = useState('levels'); // 'levels' (Map) | 'tanks' (Image 3 Cards)
+  const [selectedTank, setSelectedTank] = useState(null);
+  const [showConfig, setShowConfig] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState('11/29/2026, 2:45:08 PM');
+  const [learningState, setLearningState] = useState('prompt');
 
   useEffect(() => {
-    const onDown = (e) => { lastClickRef.current = { x: e.clientX, y: e.clientY } }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [])
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (showConfig) setShowConfig(false);
+        else setSelectedTank(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showConfig]);
 
-  const configRef = useRef(null)
-  const configBtnRef = useRef(null)
-  const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 })
-  useEffect(() => {
-    if (!configOpen) return
-    const handler = (e) => {
-      if (configRef.current && !configRef.current.contains(e.target)) setConfigOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [configOpen])
+  const handleRefresh = () => {
+    setLastRefresh(new Date().toLocaleString());
+  };
 
-  useEffect(() => {
-    if (!configOpen || !configBtnRef.current) return
-    const r = configBtnRef.current.getBoundingClientRect()
-    setDropdownPos({ top: r.bottom + 10, right: window.innerWidth - r.right })
-  }, [configOpen])
-
-  const handleRefresh = useCallback(() => {
-    const d = new Date()
-    setLastRefresh(
-      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
-        ' · ' +
-        d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
-    )
-  }, [])
-
-  const openTank = useCallback((tank) => {
-    setSelectedTank(tank)
-    setModalClosing(false)
-    setConfigOpen(false)
-    setCameraOpen(false)
-    setConfigVals(DEFAULT_CONFIG(tank))
-    const click = lastClickRef.current
-    if (click) {
-      setModalOrigin(`${((click.x / window.innerWidth) * 100).toFixed(1)}% ${((click.y / window.innerHeight) * 100).toFixed(1)}%`)
-    }
-  }, [])
-
-  const closeTank = useCallback(() => {
-    setModalClosing(true)
-    setConfigOpen(false)
-    setCameraOpen(false)
-    setTimeout(() => {
-      setSelectedTank(null)
-      setModalClosing(false)
-    }, 310)
-  }, [])
-
-  useEffect(() => {
-    if (!selectedTank) return
-    const onKey = (e) => { if (e.key === 'Escape') closeTank() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [selectedTank, closeTank])
-
-  useEffect(() => {
-    const handleNavClick = (e) => {
-      const btn = e.target.closest('.nav-btn')
-      if (!btn) return
-      if (btn.textContent.trim() === 'Users') setActiveView('users')
-    }
-    document.addEventListener('click', handleNavClick, true)
-    return () => document.removeEventListener('click', handleNavClick, true)
-  }, [])
-
-  const cfgField = (key, label, type = 'number', options = null) => (
-    <div className="cfg-field" key={key}>
-      <label className="cfg-label">{label}</label>
-      {options ? (
-        <select
-          className="cfg-input"
-          value={configVals[key] ?? ''}
-          onChange={e => setConfigVals(v => ({ ...v, [key]: e.target.value }))}
-        >
-          {options.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
-      ) : (
-        <input
-          className="cfg-input"
-          type={type}
-          value={configVals[key] ?? ''}
-          onChange={e => setConfigVals(v => ({ ...v, [key]: e.target.value }))}
-        />
-      )}
-    </div>
-  )
+  const levelPct = selectedTank
+    ? ((selectedTank.level / selectedTank.height) * 100).toFixed(1)
+    : '0.0';
 
   return (
     <>
-      {activeView === 'users' && <UserManagement onNavigate={() => setActiveView('map')} />}
-      {activeView === 'map' && <ScadaMap onSelectTank={openTank} lastRefresh={lastRefresh} onRefresh={handleRefresh} />}
+      {activeTab === 'levels' ? (
+        <ScadaMap
+          onSelectTank={(tank) => setSelectedTank(tank)}
+          lastRefresh={lastRefresh}
+          onRefresh={handleRefresh}
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+        />
+      ) : (
+        <div className="scada-page">
+          <nav className="scada-nav">
+            <div className="nav-inner">
+              <div className="nav-left">
+                <button type="button" className="nav-btn" onClick={() => setActiveTab('levels')}>
+                  Levels
+                </button>
+                <button type="button" className="nav-btn active" onClick={() => setActiveTab('tanks')}>
+                  Tanks
+                </button>
+                <button type="button" className="nav-btn">Processes</button>
+                <button type="button" className="nav-btn">Data</button>
+                <button type="button" className="nav-btn">Users</button>
+              </div>
+              <div className="nav-right">
+                <span className="nav-greeting">Hi <strong>Travis!</strong></span>
+                <button type="button" className="nav-logout">↪ Logout</button>
+              </div>
+            </div>
+          </nav>
+          <TankCardsView onSelectTank={(tank) => setSelectedTank(tank)} />
+        </div>
+      )}
 
-      {activeView === 'map' && selectedTank && (
+      {/* Aqua-Sky Tank Detail Modal (Image 1 Look + SOW Analytics) */}
+      {selectedTank && (
         <div
-          className={`modal-backdrop${modalClosing ? ' closing' : ''}`}
-          style={{ '--modal-origin': modalOrigin }}
+          className="modal-backdrop-aqua"
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedTank.name} Detail`}
-          onClick={(e) => { if (e.target === e.currentTarget) closeTank() }}
+          aria-labelledby="modal-tank-detail-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedTank(null);
+          }}
         >
-          <div className="modal-anim-wrap" onClick={(e) => { if (e.target === e.currentTarget) closeTank() }}>
-          <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+          <div className="aqua-modal-dialog compact-modal">
+            <div className="aqua-modal-inner">
+              {/* Top Header matching Image 1 */}
+              <header className="aqua-header">
+                <div className="aqua-header-left">
+                  <div className="aqua-droplet-badge" aria-hidden="true">💧</div>
+                  <div>
+                    <h1 id="modal-tank-detail-title" className="aqua-tank-title">
+                      {selectedTank.name}
+                    </h1>
+                    <div className="aqua-tank-sub">Automated Water Management SCADA</div>
+                  </div>
+                </div>
 
-            {/* Header */}
-            <div className="modal-header">
-              <div className="mh-left">
-                <h1 className="tank-name">{selectedTank.name} Storage Tank</h1>
-                {selectedTank.activeAlarm && (
-                  <div className="active-alarm-banner">⚠ {selectedTank.activeAlarm}</div>
-                )}
-              </div>
-              <div className="mh-right">
-                <div ref={configRef} className="config-dropdown-wrap" style={configOpen ? { '--cfg-top': `${dropdownPos.top}px`, '--cfg-right': `${dropdownPos.right}px` } : undefined}>
-                  <button ref={configBtnRef} type="button" className={`icon-btn${configOpen ? ' icon-btn-active' : ''}`} title="Configuration" onClick={() => setConfigOpen(o => !o)}>⚙</button>
-                  {configOpen && (
-                    <div className="config-dropdown">
-                      <div className="config-panel-header">
-                        <span className="config-panel-title">Tank Configuration — {selectedTank.name}</span>
-                        <button type="button" className="close-x" style={{ fontSize: 16 }} onClick={() => setConfigOpen(false)}>×</button>
-                      </div>
-                      <div className="config-grid">
-                        <div className="cfg-col">
-                          <div className="cfg-col-title">Fill Setpoints</div>
-                          {cfgField('startFill', 'Start Fill Level (ft)')}
-                          {cfgField('stopFill', 'Stop Fill Level (ft)')}
-                          {cfgField('offset', 'Sensor Offset (ft)', 'number')}
-                        </div>
-                        <div className="cfg-col">
-                          <div className="cfg-col-title">Alarm Thresholds</div>
-                          {cfgField('highAlarm', 'High Level Alarm (ft)')}
-                          {cfgField('lowAlarm', 'Low Level Alarm (ft)')}
-                          {cfgField('timeout', 'Comm Timeout (min)')}
-                        </div>
-                        <div className="cfg-col">
-                          <div className="cfg-col-title">Sensor Settings</div>
-                          {cfgField('sensor', 'Sensor Type', 'text', ['Radar (0-5V)', 'Pressure Transducer', 'Ultrasonic', 'Float Switch'])}
-                          <div className="cfg-checkrow"><input type="checkbox" id="cfg3-high-en" defaultChecked /><label htmlFor="cfg3-high-en">High alarm enabled</label></div>
-                          <div className="cfg-checkrow"><input type="checkbox" id="cfg3-low-en" defaultChecked /><label htmlFor="cfg3-low-en">Low alarm enabled</label></div>
-                        </div>
-                      </div>
-                      <div className="config-actions">
-                        <button type="button" className="btn-cfg-save">Save Configuration</button>
-                        <button type="button" className="btn-cfg-cancel" onClick={() => setConfigOpen(false)}>Cancel</button>
+                <div className="aqua-header-center">
+                  <span className="aqua-check-circle" aria-hidden="true">✓</span>
+                  <div>
+                    <div className="aqua-online-text">System Online</div>
+                    <div className="aqua-last-sync">Last Update: {lastRefresh} ↻</div>
+                  </div>
+                </div>
+
+                <div className="aqua-header-right">
+                  <div className="aqua-header-pill">
+                    <div className="aqua-pill-item">
+                      <span className="aqua-pill-icon">🛢️</span>
+                      <div>
+                        <div className="aqua-pill-lbl">Tank Level</div>
+                        <div className="aqua-pill-val">{selectedTank.level.toFixed(1)} ft</div>
                       </div>
                     </div>
-                  )}
+                    <div className="aqua-pill-sep" />
+                    <div className="aqua-pill-item">
+                      <span className="aqua-pill-icon">🔋</span>
+                      <div>
+                        <div className="aqua-pill-lbl">Battery</div>
+                        <div className="aqua-pill-val">{selectedTank.voltage} V</div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="aqua-config-btn"
+                    title="Tank Configuration"
+                    onClick={() => setShowConfig(true)}
+                    aria-label="Tank Configuration"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="aqua-close-x"
+                    onClick={() => setSelectedTank(null)}
+                    aria-label="Close"
+                  >
+                    &times;
+                  </button>
                 </div>
-                <button type="button" className={`icon-btn${cameraOpen ? ' icon-btn-active' : ''}`} title="Camera Snapshot" onClick={() => setCameraOpen(o => !o)}>
-                  📷
-                </button>
-                <button type="button" className="icon-btn" title="Download Data">⬇</button>
-                <button type="button" className="icon-btn" title="Export Chart Image">🖼</button>
-                <button type="button" className="close-x" onClick={closeTank} aria-label="Close">×</button>
-              </div>
-            </div>
+              </header>
 
-            {/* KPI Stat Cards Row */}
-            <StatCards tank={selectedTank} />
-
-            {/* Camera Panel */}
-            {cameraOpen && (
-              <div className="camera-panel">
-                <div className="camera-panel-header">
-                  <span className="config-panel-title">Camera Snapshot — {selectedTank.name}</span>
-                  <button type="button" className="close-x" style={{ fontSize: 16 }} onClick={() => setCameraOpen(false)}>×</button>
+              {/* 4 KPI Cards Row matching Image 1 (using real tank specs) */}
+              <section className="aqua-kpi-row" aria-label="Tank Summary">
+                <div className="aqua-kpi-card">
+                  <span className="aqua-kpi-icon">💧</span>
+                  <div>
+                    <div className="aqua-kpi-label">Water Level</div>
+                    <div className="aqua-kpi-val">{levelPct} %</div>
+                  </div>
                 </div>
-                <div className="camera-placeholder">
-                  <div className="camera-icon">📷</div>
-                  <p>Camera snapshot for <strong>{selectedTank.name}</strong></p>
-                  <p className="camera-sub">Last image: Nov 29, 2026 · 10:12 AM</p>
-                  <button type="button" className="btn-cfg-save" style={{ marginTop: 12 }}>Request New Snapshot</button>
+                <div className="aqua-kpi-card">
+                  <span className="aqua-kpi-icon">📏</span>
+                  <div>
+                    <div className="aqua-kpi-label">Height / Diameter</div>
+                    <div className="aqua-kpi-val">{selectedTank.height} ft / {selectedTank.diameter} ft</div>
+                  </div>
                 </div>
-              </div>
-            )}
+                <div className="aqua-kpi-card">
+                  <span className="aqua-kpi-icon">🌊</span>
+                  <div>
+                    <div className="aqua-kpi-label">Total Gallons</div>
+                    <div className="aqua-kpi-val">{selectedTank.gallons.toLocaleString()}</div>
+                  </div>
+                </div>
+                <div className="aqua-kpi-card">
+                  <span className="aqua-kpi-icon">🛢️</span>
+                  <div>
+                    <div className="aqua-kpi-label">Gallons per Foot</div>
+                    <div className="aqua-kpi-val">{selectedTank.gpf.toLocaleString()}</div>
+                  </div>
+                </div>
+              </section>
 
-            {/* Dashboard Main: TankGraphic left + MiniCharts right */}
-            <div className="dashboard-main">
-              <div className="dashboard-tank-col">
+              {/* SOW Task 4: Automated Tank Cycle Learning Prompt */}
+              {learningState === 'prompt' && (
+                <div className="aqua-learning-banner">
+                  <span>
+                    &ldquo;I&apos;m going to start learning the rise, fill, and discharge times of your tanks. Is that okay?&rdquo;
+                  </span>
+                  <div className="aqua-learning-actions">
+                    <button type="button" className="btn-aqua-yes" onClick={() => setLearningState('accepted')}>
+                      Yes
+                    </button>
+                    <button type="button" className="btn-aqua-no" onClick={() => setLearningState('dismissed')}>
+                      No
+                    </button>
+                  </div>
+                </div>
+              )}
+              {learningState === 'accepted' && (
+                <div className="aqua-learning-banner accepted">
+                  <span>Baseline learning active for {selectedTank.name}.</span>
+                </div>
+              )}
+
+              {/* Main 60/40 Split: Graph + Original Buttons | Right Tank Graphic */}
+              <div className="aqua-main-grid">
+                <div className="aqua-graph-col">
+                  <GraphSection tank={selectedTank} />
+                  <div className="aqua-legacy-actions">
+                    <button type="button" className="aqua-action-btn" onClick={() => setShowConfig(true)}>
+                      Options
+                    </button>
+                    <button type="button" className="aqua-action-btn">Download Data</button>
+                    <button type="button" className="aqua-action-btn">Export Image</button>
+                  </div>
+                </div>
                 <TankGraphic tank={selectedTank} />
-                <div className="modal-status-row">
-                  <button type="button" className="act-btn-refresh" onClick={handleRefresh}>↺ Refresh</button>
-                  <span className="modal-update">Updated {lastRefresh}</span>
+              </div>
+
+              {/* Bottom 3 SOW Analytics Cards */}
+              <div className="aqua-bottom-grid">
+                <CommStats tank={selectedTank} />
+                <CycleDiagnostics />
+                <AlarmHistory />
+              </div>
+
+              {/* Alarms & Messages Table matching Image 1 + Original Eemacs Messages */}
+              <section className="aqua-alarms-panel">
+                <div className="aqua-alarms-head">
+                  <span>🔔 Alarms &amp; Messages</span>
+                  <button type="button" className="aqua-close-pill" onClick={() => setSelectedTank(null)}>
+                    &times; Close
+                  </button>
                 </div>
-              </div>
-              <MiniCharts />
+                <div className="aqua-table-wrap">
+                  <table className="aqua-alarms-table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Message</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>11/29/2026, 1:42:30 AM</td>
+                        <td>Stopped Filling {selectedTank.name} because {selectedTank.name} Level is above {(selectedTank.height * 0.85).toFixed(2)}</td>
+                        <td><span className="pill-prio info">Info</span></td>
+                        <td><span className="pill-stat active">Active</span></td>
+                      </tr>
+                      <tr>
+                        <td>11/28/2026, 11:41:00 PM</td>
+                        <td>Started Filling {selectedTank.name} because {selectedTank.name} Level is below {(selectedTank.height * 0.65).toFixed(2)}</td>
+                        <td><span className="pill-prio info">Info</span></td>
+                        <td><span className="pill-stat ack">Acknowledged</span></td>
+                      </tr>
+                      {selectedTank.activeAlarm && (
+                        <tr>
+                          <td>11/29/2026, 1:30:00 PM</td>
+                          <td>{selectedTank.activeAlarm}</td>
+                          <td><span className="pill-prio warn">Warning</span></td>
+                          <td><span className="pill-stat active">Active</span></td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
-
-            {/* Events Section */}
-            <div className="events-section-wrap">
-              <EventsLog />
-            </div>
-
-            {/* Bottom: CommStats + AlarmHistory + CycleDiagnostics */}
-            <div className="modal-bottom">
-              <CommStats tank={selectedTank} />
-              <AlarmHistory tank={selectedTank} />
-              <CycleDiagnostics tank={selectedTank} />
-            </div>
-
-            {/* Footer */}
-            <div className="modal-footer">
-              <img src="/images/logo.png" alt="EEMACS" className="footer-logo" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-              <div className="eemacs-status">
-                <span className="eemacs-dot" />
-                <span className="eemacs-line">{EEMACS_LATEST}</span>
-                <span className="eemacs-sync">{EEMACS_SYNC}</span>
-              </div>
-              <button type="button" className="btn-footer-close" onClick={closeTank}>Close</button>
-            </div>
-
-          </div>
           </div>
         </div>
       )}
+
+      {/* Tank Configuration Modal matching Image 2 */}
+      {selectedTank && showConfig && (
+        <TankConfigModal tank={selectedTank} onClose={() => setShowConfig(false)} />
+      )}
     </>
-  )
+  );
 }

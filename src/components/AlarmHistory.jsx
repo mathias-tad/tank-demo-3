@@ -1,7 +1,7 @@
 import ReactECharts from 'echarts-for-react'
 import { alarmData, dateLabels30 } from '../mockData'
 
-const NORMAL_COLOR = '#059669'
+const NORMAL_COLOR = '#0284c7'
 const ALARM_COLOR  = '#ef4444'
 
 const ACTIVE = [

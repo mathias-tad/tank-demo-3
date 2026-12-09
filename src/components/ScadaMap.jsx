@@ -1,14 +1,26 @@
 import { TANKS_DATA, STATIONS_DATA } from '../scadaMapData'
 import './ScadaMap.css'
 
-export default function ScadaMap({ onSelectTank, lastRefresh, onRefresh }) {
+export default function ScadaMap({ onSelectTank, lastRefresh, onRefresh, activeTab = 'levels', onChangeTab }) {
   return (
     <div className="scada-page">
       <nav className="scada-nav">
         <div className="nav-inner">
           <div className="nav-left">
-            <button type="button" className="nav-btn active">Levels</button>
-            <button type="button" className="nav-btn">Tanks</button>
+            <button
+              type="button"
+              className={`nav-btn ${activeTab === 'levels' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('levels')}
+            >
+              Levels
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${activeTab === 'tanks' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('tanks')}
+            >
+              Tanks
+            </button>
             <button type="button" className="nav-btn">Processes</button>
             <button type="button" className="nav-btn">Data</button>
             <button type="button" className="nav-btn">Users</button>
