@@ -45,8 +45,9 @@ export default function GraphSection({ tank }) {
   }, [domain])
 
   const normalOption = useMemo(() => {
-    const times  = displayData.map((d) => d.time)
-    const values = displayData.map((d) => d.value)
+    const times  = displayData.map((d) => d.timestamp || d.time || '')
+    const scale  = tank ? tank.height / 57 : 1
+    const values = displayData.map((d) => Number((d.value * scale).toFixed(2)))
     const labelInterval = domain === '1D' ? 5 : domain === '7D' ? 23 : 119
     return {
       backgroundColor: 'transparent',
@@ -168,8 +169,8 @@ export default function GraphSection({ tank }) {
           </div>
         </div>
       </div>
-      <div className="graph-wrap">
-        <ReactECharts option={mode === 'normal' ? normalOption : ridgelineOption} notMerge lazyUpdate style={{ height: '100%', width: '100%' }} />
+      <div className="graph-wrap" style={{ height: 340 }}>
+        <ReactECharts option={mode === 'normal' ? normalOption : ridgelineOption} notMerge lazyUpdate style={{ height: '340px', width: '100%' }} />
       </div>
     </section>
   )

@@ -2600,3 +2600,14 @@
   background: #e0f2fe;
   border-color: #0284c7;
 }
+
+
+/* Hero Graph Prominence (68% / 32% split) */
+.hero-graph-grid {
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr) !important;
+}
+@media (max-width: 960px) {
+  .hero-graph-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

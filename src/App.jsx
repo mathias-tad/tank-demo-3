@@ -91,7 +91,12 @@ export default function App() {
                     <h1 id="modal-tank-detail-title" className="aqua-tank-title">
                       {selectedTank.name}
                     </h1>
-                    <div className="aqua-tank-sub">Automated Water Management SCADA</div>
+                    <div className="aqua-tank-sub">
+                      Height: <strong>{selectedTank.height} ft</strong> &nbsp;|&nbsp;
+                      Diameter: <strong>{selectedTank.diameter} ft</strong> &nbsp;|&nbsp;
+                      Total Gallons: <strong>{selectedTank.gallons.toLocaleString()}</strong> &nbsp;|&nbsp;
+                      Gallons/ft: <strong>{selectedTank.gpf.toLocaleString()}</strong>
+                    </div>
                   </div>
                 </div>
 
@@ -144,37 +149,20 @@ export default function App() {
                 </div>
               </header>
 
-              {/* 4 KPI Cards Row matching Image 1 (using real tank specs) */}
-              <section className="aqua-kpi-row" aria-label="Tank Summary">
-                <div className="aqua-kpi-card">
-                  <span className="aqua-kpi-icon">💧</span>
-                  <div>
-                    <div className="aqua-kpi-label">Water Level</div>
-                    <div className="aqua-kpi-val">{levelPct} %</div>
+              {/* Main Hero Split: Water Level Graph FIRST (Left 68%) | Diego Tank Graphic (Right 32%) */}
+              <div className="aqua-main-grid hero-graph-grid">
+                <div className="aqua-graph-col">
+                  <GraphSection tank={selectedTank} />
+                  <div className="aqua-legacy-actions">
+                    <button type="button" className="aqua-action-btn" onClick={() => setShowConfig(true)}>
+                      Options
+                    </button>
+                    <button type="button" className="aqua-action-btn">Download Data</button>
+                    <button type="button" className="aqua-action-btn">Export Image</button>
                   </div>
                 </div>
-                <div className="aqua-kpi-card">
-                  <span className="aqua-kpi-icon">📏</span>
-                  <div>
-                    <div className="aqua-kpi-label">Height / Diameter</div>
-                    <div className="aqua-kpi-val">{selectedTank.height} ft / {selectedTank.diameter} ft</div>
-                  </div>
-                </div>
-                <div className="aqua-kpi-card">
-                  <span className="aqua-kpi-icon">🌊</span>
-                  <div>
-                    <div className="aqua-kpi-label">Total Gallons</div>
-                    <div className="aqua-kpi-val">{selectedTank.gallons.toLocaleString()}</div>
-                  </div>
-                </div>
-                <div className="aqua-kpi-card">
-                  <span className="aqua-kpi-icon">🛢️</span>
-                  <div>
-                    <div className="aqua-kpi-label">Gallons per Foot</div>
-                    <div className="aqua-kpi-val">{selectedTank.gpf.toLocaleString()}</div>
-                  </div>
-                </div>
-              </section>
+                <TankGraphic tank={selectedTank} />
+              </div>
 
               {/* SOW Task 4: Automated Tank Cycle Learning Prompt */}
               {learningState === 'prompt' && (
@@ -198,21 +186,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Main 60/40 Split: Graph + Original Buttons | Right Tank Graphic */}
-              <div className="aqua-main-grid">
-                <div className="aqua-graph-col">
-                  <GraphSection tank={selectedTank} />
-                  <div className="aqua-legacy-actions">
-                    <button type="button" className="aqua-action-btn" onClick={() => setShowConfig(true)}>
-                      Options
-                    </button>
-                    <button type="button" className="aqua-action-btn">Download Data</button>
-                    <button type="button" className="aqua-action-btn">Export Image</button>
-                  </div>
-                </div>
-                <TankGraphic tank={selectedTank} />
-              </div>
-
               {/* Bottom 3 SOW Analytics Cards */}
               <div className="aqua-bottom-grid">
                 <CommStats tank={selectedTank} />
@@ -220,49 +193,18 @@ export default function App() {
                 <AlarmHistory />
               </div>
 
-              {/* Alarms & Messages Table matching Image 1 + Original Eemacs Messages */}
-              <section className="aqua-alarms-panel">
-                <div className="aqua-alarms-head">
-                  <span>🔔 Alarms &amp; Messages</span>
-                  <button type="button" className="aqua-close-pill" onClick={() => setSelectedTank(null)}>
-                    &times; Close
-                  </button>
+              {/* Original #modal-tank-detail Footer (Eemacs Messages + Logo + Close) */}
+              <footer className="aqua-alarms-panel" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
+                <img src="/images/logo-double.png" alt="Extreme Endeavors" style={{ height: 34, objectFit: 'contain' }} />
+                <div style={{ flex: 1, minWidth: 260, fontSize: '0.78rem', color: '#0c2d57' }}>
+                  <div style={{ fontWeight: 800, color: '#0284c7', textTransform: 'uppercase', marginBottom: 2 }}>Eemacs Messages</div>
+                  <div>11/29/2026, 1:42:30 AM Stopped Filling {selectedTank.name} because {selectedTank.name} Level is above {(selectedTank.height * 0.85).toFixed(2)}</div>
+                  <div>11/28/2026, 11:41:00 PM Started Filling {selectedTank.name} because {selectedTank.name} Level is below {(selectedTank.height * 0.65).toFixed(2)}</div>
                 </div>
-                <div className="aqua-table-wrap">
-                  <table className="aqua-alarms-table">
-                    <thead>
-                      <tr>
-                        <th>Time</th>
-                        <th>Message</th>
-                        <th>Priority</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>11/29/2026, 1:42:30 AM</td>
-                        <td>Stopped Filling {selectedTank.name} because {selectedTank.name} Level is above {(selectedTank.height * 0.85).toFixed(2)}</td>
-                        <td><span className="pill-prio info">Info</span></td>
-                        <td><span className="pill-stat active">Active</span></td>
-                      </tr>
-                      <tr>
-                        <td>11/28/2026, 11:41:00 PM</td>
-                        <td>Started Filling {selectedTank.name} because {selectedTank.name} Level is below {(selectedTank.height * 0.65).toFixed(2)}</td>
-                        <td><span className="pill-prio info">Info</span></td>
-                        <td><span className="pill-stat ack">Acknowledged</span></td>
-                      </tr>
-                      {selectedTank.activeAlarm && (
-                        <tr>
-                          <td>11/29/2026, 1:30:00 PM</td>
-                          <td>{selectedTank.activeAlarm}</td>
-                          <td><span className="pill-prio warn">Warning</span></td>
-                          <td><span className="pill-stat active">Active</span></td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
+                <button type="button" className="aqua-close-pill" onClick={() => setSelectedTank(null)}>
+                  &times; Close
+                </button>
+              </footer>
             </div>
           </div>
         </div>
