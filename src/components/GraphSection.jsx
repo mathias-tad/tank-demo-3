@@ -26,7 +26,7 @@ const RIDGE_PALETTE = [
 ]
 
 export default function GraphSection({ tank }) {
-  const [mode, setMode] = useState('normal')
+  const [mode, setMode] = useState('ridgeline')
   const [domain, setDomain] = useState(() => localStorage.getItem('ee_saved_duration') || '7D')
   const [promptDuration, setPromptDuration] = useState(null)
 
@@ -90,18 +90,39 @@ export default function GraphSection({ tank }) {
         axisLabel: { color: '#94a3b8', fontSize: 11, formatter: '{value} ft' },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
       },
+      visualMap: {
+        show: false,
+        dimension: 1,
+        pieces: [
+          { lte: lowSet, color: '#1e3a8a' },
+          { gt: lowSet, lte: highSet, color: '#0284c7' },
+          { gt: highSet, color: '#38bdf8' },
+        ],
+      },
       series: [{
-        name: 'Tank Level', type: 'line', smooth: 0.35, showSymbol: false, data: values,
-        lineStyle: { color: ACCENT, width: 2 },
-        itemStyle: { color: ACCENT },
-        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [{ offset: 0, color: ACCENT + '22' }, { offset: 1, color: ACCENT + '00' }] } },
+        name: 'Tank Level',
+        type: 'line',
+        step: 'middle',
+        showSymbol: true,
+        symbol: 'circle',
+        symbolSize: 4,
+        data: values,
+        lineStyle: { width: 2.5 },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(14, 165, 233, 0.35)' },
+              { offset: 1, color: 'rgba(14, 165, 233, 0.04)' },
+            ],
+          },
+        },
         markLine: {
           silent: true, symbol: 'none',
           label: { fontSize: 10, fontFamily: 'JetBrains Mono, Consolas, monospace' },
           data: [
-            { yAxis: highSet, lineStyle: { color: 'rgba(220,38,38,.4)', type: 'dashed' }, label: { formatter: `HIGH ${highSet} ft`, color: '#dc2626' } },
-            { yAxis: lowSet,  lineStyle: { color: ACCENT + '66', type: 'dashed' }, label: { formatter: `LOW ${lowSet} ft`,  color: ACCENT } },
+            { yAxis: highSet, lineStyle: { color: 'rgba(220,38,38,.45)', type: 'dashed' }, label: { formatter: `HIGH ${highSet} ft`, color: '#dc2626' } },
+            { yAxis: lowSet,  lineStyle: { color: ACCENT + '77', type: 'dashed' }, label: { formatter: `LOW ${lowSet} ft`,  color: ACCENT } },
           ],
         },
       }],
@@ -109,54 +130,121 @@ export default function GraphSection({ tank }) {
   }, [displayData, yMin, yMax, highSet, lowSet, domain])
 
   const ridgelineOption = useMemo(() => {
-    const totalDays = ridgelineData.length
-    return {
-      backgroundColor: 'transparent', animationDuration: 450,
-      grid: { top: 18, right: 24, bottom: 36, left: 82 },
-      tooltip: {
-        trigger: 'item',
-        backgroundColor: '#ffffff', borderColor: ACCENT, borderWidth: 1,
-        textStyle: { color: '#1e293b', fontSize: 12 },
-        formatter: (params) => {
-          const [hr,, rawFt, date] = params.data
-          return `<div style="padding:2px 4px"><div style="color:#94a3b8;margin-bottom:3px">${date} @ ${String(hr).padStart(2,'0')}:00</div><div>Level: <strong style="color:${ACCENT}">${Number(rawFt).toFixed(2)} ft</strong></div></div>`
-        },
-      },
-      xAxis: {
-        type: 'category',
-        data: Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2,'0')}:00`),
-        boundaryGap: false,
-        axisLine: { lineStyle: { color: '#e2e8f0' } },
+    const days =
+      domain === '1D'
+        ? ridgelineData.slice(-1)
+        : domain === '3D'
+        ? ridgelineData.slice(-3)
+        : domain === '7D'
+        ? ridgelineData.slice(-7)
+        : ridgelineData.slice(0, 17)
+    const N = days.length
+    const scale = tank ? tank.height / 57 : 1
+    const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`)
+    const ROW_H = N === 1 ? 280 : N <= 3 ? 120 : N <= 7 ? 60 : 30
+    const STEP = N === 1 ? 0 : N <= 3 ? 95 : N <= 7 ? 46 : 24
+    const LEFT = 72
+    const RIGHT = 18
+    const TOP_PAD = N === 1 ? 40 : N <= 3 ? 24 : N <= 7 ? 16 : 10
+
+    const grids = days.map((_, i) => ({
+      left: LEFT,
+      right: RIGHT,
+      top: TOP_PAD + i * STEP,
+      height: ROW_H,
+      show: false,
+    }))
+
+    const xAxes = days.map((_, i) => ({
+      type: 'category',
+      gridIndex: i,
+      data: hours,
+      boundaryGap: false,
+      axisLabel: i === N - 1 ? { color: '#475569', fontSize: 10, interval: 3 } : { show: false },
+      axisLine: i === N - 1 ? { lineStyle: { color: '#cbd5e1' } } : { show: false },
+      axisTick: { show: false },
+      splitLine: { show: i === N - 1, interval: 3, lineStyle: { color: '#e2e8f0', type: 'solid' } },
+    }))
+
+    const yAxes = days.map((dayObj) => {
+      const rowVals = dayObj.values.map((v) => v * scale)
+      const rowMin = Math.min(...rowVals)
+      const rowMax = Math.max(...rowVals)
+      return {
+        type: 'value',
+        gridIndex: days.indexOf(dayObj),
+        min: Number((rowMin - 0.1).toFixed(2)),
+        max: Number((rowMax + (rowMax - rowMin) * 0.15).toFixed(2)),
+        axisLabel: { show: false },
+        axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: '#94a3b8', fontSize: 11, interval: 3 },
-        splitLine: { show: true, interval: 3, lineStyle: { color: 'rgba(241,245,249,.8)' } },
-      },
-      yAxis: {
-        type: 'value', min: 0, max: totalDays + 0.6, interval: 1,
-        axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: {
-          color: '#94a3b8', fontSize: 10,
-          formatter: (val) => { const i = totalDays - 1 - val; return ridgelineData[i] ? ridgelineData[i].date : '' },
-        },
-        splitLine: { lineStyle: { color: 'rgba(241,245,249,.5)' } },
-      },
-      series: ridgelineData.map((dayObj, idx) => {
-        const yOffset = totalDays - 1 - idx
-        const palette = RIDGE_PALETTE[idx % RIDGE_PALETTE.length]
-        const data = dayObj.values.map((val, hr) => {
-          const norm = ((val - 35) / 17) * ROW_SCALE
-          return [hr, Number((yOffset + norm).toFixed(3)), val, dayObj.date]
-        })
-        return {
-          name: dayObj.date, type: 'line', smooth: 0.38, showSymbol: false,
-          z: idx + 2, encode: { x: 0, y: 1 }, data,
-          lineStyle: { color: palette.line, width: idx === totalDays - 1 ? 2 : 1.4 },
-          itemStyle: { color: palette.line },
-          areaStyle: { color: palette.fill, opacity: 1 },
-        }
-      }),
+        splitLine: { show: false },
+      }
+    })
+
+    const ridgeFill = {
+      type: 'linear',
+      x: 0,
+      y: 0,
+      x2: 1,
+      y2: 0,
+      colorStops: [
+        { offset: 0, color: '#3b0764' },
+        { offset: 0.25, color: '#86198f' },
+        { offset: 0.5, color: '#e11d48' },
+        { offset: 0.78, color: '#f97316' },
+        { offset: 1, color: '#facc15' },
+      ],
     }
-  }, [])
+
+    const series = days.map((dayObj, i) => ({
+      name: dayObj.date,
+      type: 'line',
+      xAxisIndex: i,
+      yAxisIndex: i,
+      z: i + 2,
+      smooth: 0.48,
+      showSymbol: false,
+      data: dayObj.values.map((v) => Number((v * scale).toFixed(2))),
+      lineStyle: { color: '#0f172a', width: 1.25 },
+      areaStyle: { color: ridgeFill, opacity: 0.96 },
+    }))
+
+    const graphic = days.map((dayObj, i) => ({
+      type: 'text',
+      left: 6,
+      top: TOP_PAD + i * STEP + ROW_H * 0.52,
+      style: {
+        text: dayObj.date,
+        fontSize: 10,
+        fontWeight: 600,
+        fill: '#475569',
+      },
+      silent: true,
+    }))
+
+    return {
+      backgroundColor: 'transparent',
+      animationDuration: 450,
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: '#ffffff',
+        borderColor: ACCENT,
+        borderWidth: 1,
+        textStyle: { color: '#0f172a', fontSize: 12 },
+        formatter: (params) => {
+          const p = params?.[0]
+          if (!p) return ''
+          return `<div style="padding:2px 4px"><strong>${p.seriesName} @ ${p.axisValue}</strong><br/>Level: <strong style="color:${ACCENT}">${p.value} ft</strong></div>`
+        },
+      },
+      grid: grids,
+      xAxis: xAxes,
+      yAxis: yAxes,
+      series,
+      graphic,
+    }
+  }, [tank, domain])
 
   const domainLabel = domain === '1D' ? '24 hr' : domain === '3D' ? '3-Day' : domain === '7D' ? '7-Day' : '30-Day'
 
@@ -168,13 +256,11 @@ export default function GraphSection({ tank }) {
           <p className="card-sub">{mode === 'normal' ? `${displayData.length} readings · operating band` : '24-hr stacked profiles · 11/01-11/17/26'}</p>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {mode === 'normal' && (
-            <div className="toggle-group" role="group" aria-label="Time range">
-              {['1D', '3D', '7D', '30D'].map((d) => (
-                <button key={d} type="button" className={`toggle-btn${domain === d ? ' active' : ''}`} onClick={() => handleSelectDuration(d)}>{d}</button>
-              ))}
-            </div>
-          )}
+          <div className="toggle-group" role="group" aria-label="Time range">
+            {['1D', '3D', '7D', '30D'].map((d) => (
+              <button key={d} type="button" className={`toggle-btn${domain === d ? ' active' : ''}`} onClick={() => handleSelectDuration(d)}>{d}</button>
+            ))}
+          </div>
           <div className="toggle-group" role="tablist">
             <button type="button" role="tab" className={`toggle-btn${mode === 'normal' ? ' active' : ''}`} onClick={() => setMode('normal')}>Level Graph</button>
             <button type="button" role="tab" className={`toggle-btn${mode === 'ridgeline' ? ' active' : ''}`} onClick={() => setMode('ridgeline')}>Ridgeline</button>
@@ -190,8 +276,14 @@ export default function GraphSection({ tank }) {
           </div>
         </div>
       )}
-      <div className="graph-wrap" style={{ height: 340 }}>
-        <ReactECharts option={mode === 'normal' ? normalOption : ridgelineOption} notMerge lazyUpdate style={{ height: '340px', width: '100%' }} />
+      <div className="graph-wrap" style={{ height: mode === 'ridgeline' ? 450 : 340 }}>
+        <ReactECharts
+          key={`${mode}-${domain}-${tank?.id || 't'}`}
+          option={mode === 'normal' ? normalOption : ridgelineOption}
+          notMerge
+          lazyUpdate
+          style={{ height: mode === 'ridgeline' ? '450px' : '340px', width: '100%' }}
+        />
       </div>
     </section>
   )
