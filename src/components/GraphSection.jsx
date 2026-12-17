@@ -27,7 +27,18 @@ const RIDGE_PALETTE = [
 
 export default function GraphSection({ tank }) {
   const [mode, setMode] = useState('normal')
-  const [domain, setDomain] = useState('7D')
+  const [domain, setDomain] = useState(() => localStorage.getItem('ee_saved_duration') || '7D')
+  const [promptDuration, setPromptDuration] = useState(null)
+
+  const handleSelectDuration = (d) => {
+    setDomain(d)
+    setPromptDuration(d)
+  }
+
+  const saveDuration = () => {
+    if (promptDuration) localStorage.setItem('ee_saved_duration', promptDuration)
+    setPromptDuration(null)
+  }
 
   const highSet = tank ? +(tank.height * 0.85).toFixed(2) : 52
   const lowSet  = tank ? +(tank.height * 0.65).toFixed(2) : 35
@@ -36,6 +47,7 @@ export default function GraphSection({ tank }) {
 
   const displayData = useMemo(() => {
     if (domain === '1D') return tankLevelData.slice(-24)
+    if (domain === '3D') return tankLevelData.slice(-72)
     if (domain === '7D') return tankLevelData
     const extended = [...tankLevelData]
     while (extended.length < 720) {
@@ -146,29 +158,38 @@ export default function GraphSection({ tank }) {
     }
   }, [])
 
-  const domainLabel = domain === '1D' ? '24 hr' : domain === '7D' ? '7-Day' : '30-Day'
+  const domainLabel = domain === '1D' ? '24 hr' : domain === '3D' ? '3-Day' : domain === '7D' ? '7-Day' : '30-Day'
 
   return (
     <section className="card">
       <div className="card-header">
         <div>
-          <h2 className="card-title">{mode === 'normal' ? `Tank Level Trend (${domainLabel})` : 'Daily Fill Cycle Ridgeline (17-Day)'}</h2>
+          <h2 className="card-title">{mode === 'normal' ? `Tank Level (${domainLabel})` : 'Daily Fill Cycle Ridgeline (17-Day)'}</h2>
           <p className="card-sub">{mode === 'normal' ? `${displayData.length} readings · operating band` : '24-hr stacked profiles · 11/01-11/17/26'}</p>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {mode === 'normal' && (
             <div className="toggle-group" role="group" aria-label="Time range">
-              {['1D', '7D', '30D'].map((d) => (
-                <button key={d} type="button" className={`toggle-btn${domain === d ? ' active' : ''}`} onClick={() => setDomain(d)}>{d}</button>
+              {['1D', '3D', '7D', '30D'].map((d) => (
+                <button key={d} type="button" className={`toggle-btn${domain === d ? ' active' : ''}`} onClick={() => handleSelectDuration(d)}>{d}</button>
               ))}
             </div>
           )}
           <div className="toggle-group" role="tablist">
-            <button type="button" role="tab" className={`toggle-btn${mode === 'normal' ? ' active' : ''}`} onClick={() => setMode('normal')}>Level</button>
+            <button type="button" role="tab" className={`toggle-btn${mode === 'normal' ? ' active' : ''}`} onClick={() => setMode('normal')}>Level Graph</button>
             <button type="button" role="tab" className={`toggle-btn${mode === 'ridgeline' ? ' active' : ''}`} onClick={() => setMode('ridgeline')}>Ridgeline</button>
           </div>
         </div>
       </div>
+      {promptDuration && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', marginBottom: 8, borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', fontSize: 12, color: '#1e3a8a' }}>
+          <span>Set <strong>{promptDuration}</strong> duration for the next time you open the program?</span>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button type="button" onClick={saveDuration} style={{ background: '#0284c7', color: '#fff', border: 'none', borderRadius: 6, padding: '3px 10px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Yes</button>
+            <button type="button" onClick={() => setPromptDuration(null)} style={{ background: '#fff', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 6, padding: '3px 9px', fontSize: 11, cursor: 'pointer' }}>No</button>
+          </div>
+        </div>
+      )}
       <div className="graph-wrap" style={{ height: 340 }}>
         <ReactECharts option={mode === 'normal' ? normalOption : ridgelineOption} notMerge lazyUpdate style={{ height: '340px', width: '100%' }} />
       </div>

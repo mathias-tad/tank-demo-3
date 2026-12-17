@@ -88,3 +88,5 @@ export const dateLabels30 = Array.from({ length: 30 }, (_, idx) => {
   const dd = String(start.getDate()).padStart(2, '0');
   return `${mm}/${dd}`;
 });
+
+export const dailyDateLabels = dateLabels30;

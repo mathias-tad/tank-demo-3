@@ -83,7 +83,7 @@ export default function App() {
         >
           <div className="aqua-modal-dialog compact-modal">
             <div className="aqua-modal-inner">
-              {/* Top Header matching Image 1 */}
+              {/* Top Header (#1: Only Tank Name + Icons on Right) */}
               <header className="aqua-header">
                 <div className="aqua-header-left">
                   <div className="aqua-droplet-badge" aria-hidden="true">💧</div>
@@ -91,41 +91,10 @@ export default function App() {
                     <h1 id="modal-tank-detail-title" className="aqua-tank-title">
                       {selectedTank.name}
                     </h1>
-                    <div className="aqua-tank-sub">
-                      Height: <strong>{selectedTank.height} ft</strong> &nbsp;|&nbsp;
-                      Diameter: <strong>{selectedTank.diameter} ft</strong> &nbsp;|&nbsp;
-                      Total Gallons: <strong>{selectedTank.gallons.toLocaleString()}</strong> &nbsp;|&nbsp;
-                      Gallons/ft: <strong>{selectedTank.gpf.toLocaleString()}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="aqua-header-center">
-                  <span className="aqua-check-circle" aria-hidden="true">✓</span>
-                  <div>
-                    <div className="aqua-online-text">System Online</div>
-                    <div className="aqua-last-sync">Last Update: {lastRefresh} ↻</div>
                   </div>
                 </div>
 
                 <div className="aqua-header-right">
-                  <div className="aqua-header-pill">
-                    <div className="aqua-pill-item">
-                      <span className="aqua-pill-icon">🛢️</span>
-                      <div>
-                        <div className="aqua-pill-lbl">Tank Level</div>
-                        <div className="aqua-pill-val">{selectedTank.level.toFixed(1)} ft</div>
-                      </div>
-                    </div>
-                    <div className="aqua-pill-sep" />
-                    <div className="aqua-pill-item">
-                      <span className="aqua-pill-icon">🔋</span>
-                      <div>
-                        <div className="aqua-pill-lbl">Battery</div>
-                        <div className="aqua-pill-val">{selectedTank.voltage} V</div>
-                      </div>
-                    </div>
-                  </div>
                   <button
                     type="button"
                     className="aqua-config-btn"
@@ -186,11 +155,16 @@ export default function App() {
                 </div>
               )}
 
-              {/* Bottom 3 SOW Analytics Cards */}
-              <div className="aqua-bottom-grid">
-                <CommStats tank={selectedTank} />
-                <CycleDiagnostics />
-                <AlarmHistory />
+              {/* #4: Significant space separating easy operator view from technical details */}
+              <div style={{ marginTop: 28, paddingTop: 22, borderTop: '2px solid #93c5fd' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0369a1', marginBottom: 12 }}>
+                  Technical Telemetry &amp; Diagnostics
+                </div>
+                <div className="aqua-bottom-grid">
+                  <CommStats tank={selectedTank} />
+                  <CycleDiagnostics />
+                  <AlarmHistory />
+                </div>
               </div>
 
               {/* Original #modal-tank-detail Footer (Eemacs Messages + Logo + Close) */}
